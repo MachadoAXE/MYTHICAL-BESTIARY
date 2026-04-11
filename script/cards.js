@@ -6,6 +6,7 @@ import { state } from './state.js';
 import { formatNum, dangerPipHTML, RARITY_CLS, statColor } from './data.js';
 import { getCreatureImgEl } from './images.js';
 import { openModal } from './modal.js';
+import { getCreatureName, getCreatureDescription } from './i18n.js';
 
 export function buildCardFront(c, rarCls, rarity) {
   const front = document.createElement("div");
@@ -51,7 +52,7 @@ export function buildCardFront(c, rarCls, rarity) {
   frontContent.className = "card-content";
   frontContent.innerHTML = `
     <div class="entry-num">${formatNum(c.id)}</div>
-    <h3>${c.name}</h3>
+    <h3>${getCreatureName(c)}</h3>
     <p class="card-meta">${c.origin} &middot; ${c.category}</p>
     <div class="card-badges">${dangerPipHTML(c.dangerLevel)}</div>
   `;
@@ -68,7 +69,7 @@ export function buildCardBack(c, st, rarCls, rarity, list) {
   const backHeader = document.createElement("div");
   backHeader.className = "card-back-header";
   const backTitle = document.createElement("h4");
-  backTitle.textContent = c.name;
+  backTitle.textContent = getCreatureName(c);
   const flipBackBtn = document.createElement("button");
   flipBackBtn.className = "btn-flip-back";
   flipBackBtn.textContent = "←";
@@ -88,7 +89,7 @@ export function buildCardBack(c, st, rarCls, rarity, list) {
 
   const descEl = document.createElement("p");
   descEl.className = "card-back-desc";
-  descEl.textContent = c.description;
+  descEl.textContent = getCreatureDescription(c);
 
   const footer = document.createElement("div");
   footer.className = "card-back-footer";

@@ -48,12 +48,65 @@ export function updateFavBadge() {
   }
 }
 
+export function exportFavorites() {
+  const favCreatures = creatures.filter(c => state.favorites.has(c.id));
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    favorites: favCreatures.map(c => ({ id: c.id, name: c.name })),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "mb_favorites_export.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export function importFavorites(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      const ids = (data.favorites || []).map(f => f.id).filter(id => creatures.find(c => c.id === id));
+      if (!ids.length) { showImportToast("No valid creatures found in file.", true); return; }
+      ids.forEach(id => state.favorites.add(id));
+      localStorage.setItem("mb_favorites", JSON.stringify([...state.favorites]));
+      updateFavBadge();
+      renderFavorites();
+      document.dispatchEvent(new CustomEvent("mb:favorites-changed"));
+      showImportToast(`Imported ${ids.length} favorite${ids.length !== 1 ? "s" : ""}!`);
+    } catch {
+      showImportToast("Invalid file format.", true);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function showImportToast(msg, isError = false) {
+  const existing = document.querySelector(".import-toast");
+  if (existing) existing.remove();
+  const toast = document.createElement("div");
+  toast.className = "share-toast import-toast" + (isError ? " error" : "");
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add("out");
+    toast.addEventListener("animationend", () => toast.remove(), { once: true });
+  }, 2500);
+}
+
 export function renderFavorites() {
   const list = document.getElementById("favoritesList");
   const header = document.getElementById("favoritesHeader");
   if (!list) return;
 
   const favCreatures = creatures.filter(c => state.favorites.has(c.id));
+
+  // Show/hide toolbar
+  const toolbar = document.getElementById("favoritesToolbar");
+  if (toolbar) toolbar.style.display = favCreatures.length > 0 ? "flex" : "none";
 
   if (header) {
     header.style.display = favCreatures.length === 0 ? "" : "none";

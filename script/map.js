@@ -2,7 +2,7 @@
    MAP MODULE — Leaflet integration
    ============================================================ */
 
-import { creatures, formatNum, CREATURE_COORDS, CAT_EMOJI, DANGER_COLOR, RARITY_CLS } from './data.js';
+import { creatures, formatNum, CAT_EMOJI, DANGER_COLOR, RARITY_CLS } from './data.js';
 import { CREATURE_IMAGES } from './images.js';
 import { checkAchievement } from './achievements.js';
 import { openModal } from './modal.js';
@@ -34,7 +34,7 @@ export function initMap() {
   window.__checkAchievement__ = checkAchievement;
 
   creatures.forEach(c => {
-    const coords = CREATURE_COORDS[c.name];
+    const coords = c.coords;
     if (!coords) return;
 
     const emoji = CAT_EMOJI[c.category] || "❓";

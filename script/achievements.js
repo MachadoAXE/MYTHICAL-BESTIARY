@@ -17,6 +17,7 @@ export const ACHIEVEMENTS = {
   mythologist: { icon: "🐉", title: "Mythologist",    desc: "Viewed a Mythic rarity creature" },
   globetrotter:{ icon: "🌍", title: "Globetrotter",   desc: "Discovered creatures from 5+ origins" },
   audiophile:  { icon: "🎵", title: "Audiophile",     desc: "Activated the ambient sound" },
+  quizmaster:  { icon: "🎯", title: "Quiz Master",    desc: "Got 5 correct quiz answers in a row" },
 };
 
 export function checkAchievement(key) {

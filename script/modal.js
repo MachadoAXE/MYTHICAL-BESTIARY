@@ -4,6 +4,7 @@
 
 import { state } from './state.js';
 import { creatures, getDanger, formatNum } from './data.js';
+import { getCreatureName, getCreatureDescription } from './i18n.js';
 import { getCreatureImgEl } from './images.js';
 import { discoverCreature } from './discovery.js';
 import { checkAchievement } from './achievements.js';
@@ -43,7 +44,7 @@ function populateModal(creature) {
   modalImageWrap.innerHTML = "";
   modalImageWrap.appendChild(getCreatureImgEl(creature.name));
   modalEls.entryNum.textContent = formatNum(creature.id);
-  modalEls.name.textContent = creature.name;
+  modalEls.name.textContent = getCreatureName(creature);
 
   modalEls.tags.innerHTML = `
     <span class="tag tag-origin">${creature.origin}</span>
@@ -69,7 +70,21 @@ function populateModal(creature) {
   modalEls.originText.textContent  = creature.originAndHistory || "";
   modalEls.habits.textContent      = creature.habits || "";
   modalEls.weakness.textContent    = creature.weaknesses || "";
-  modalEls.description.textContent = creature.description || "";
+  modalEls.description.textContent = getCreatureDescription(creature) || "";
+
+  // Personal notes
+  const notesEl = document.getElementById("modalNotes");
+  if (notesEl) {
+    const notes = JSON.parse(localStorage.getItem("mb_notes") || "{}");
+    notesEl.value = notes[creature.id] || "";
+    notesEl.oninput = null;
+    notesEl.oninput = () => {
+      const all = JSON.parse(localStorage.getItem("mb_notes") || "{}");
+      if (notesEl.value.trim()) all[creature.id] = notesEl.value;
+      else delete all[creature.id];
+      localStorage.setItem("mb_notes", JSON.stringify(all));
+    };
+  }
 
   modalEls.navInfo.textContent = `${state.currentIndex + 1} / ${state.filteredCreatures.length}`;
   prevBtn.disabled = state.currentIndex <= 0;

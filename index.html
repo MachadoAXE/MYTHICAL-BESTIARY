@@ -6,9 +6,12 @@
   <title>Mythical Bestiary — Creatures & Legends of the World</title>
   <meta name="description" content="Explore the Mythical Bestiary: a curated compendium of legendary creatures, spirits and monsters from cultures across the world." />
   <meta name="theme-color" content="#06091a" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <!-- Open Graph -->
   <meta property="og:title" content="Mythical Bestiary — Creatures & Legends of the World" />
-  <meta property="og:description" content="Explore a curated compendium of 12 legendary creatures, spirits and monsters from cultures across the world. Interactive encyclopedia with map, stats, and lore." />
+  <meta property="og:description" content="Explore a curated compendium of 24 legendary creatures, spirits and monsters from cultures across the world. Interactive encyclopedia with map, stats, and lore." />
   <meta property="og:image" content="images/kraken.webp" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -36,13 +39,15 @@
       <span class="light green"></span>
     </div>
     <button class="btn-ambient" id="btnAmbient" type="button" title="Toggle ambient sound">♪ Ambient Off</button>
+    <button class="btn-theme" id="btnTheme" type="button" title="Toggle light/dark theme">☀</button>
+    <button class="btn-lang" id="btnLang" type="button" title="Switch to Portuguese">🇧🇷 PT</button>
     <div class="header-content">
       <p class="header-eyebrow">Volume I — Field Guide</p>
       <h1>MYTHICAL BESTIARY</h1>
       <p>Creatures &amp; Legends from Around the World</p>
       <div class="header-stats">
         <div class="header-stat">
-          <span class="stat-value" id="statTotal">12</span>
+          <span class="stat-value" id="statTotal">24</span>
           <span class="stat-label">Creatures</span>
         </div>
         <div class="header-stat">
@@ -63,7 +68,7 @@
         <div class="discovery-bar-track">
           <div class="discovery-bar-fill" id="discoveryBar"></div>
         </div>
-        <span class="discovery-label" id="discoveryLabel">0 / 12 discovered</span>
+        <span class="discovery-label" id="discoveryLabel">0 / 24 discovered</span>
       </div>
     </div>
   </header>
@@ -84,6 +89,12 @@
       <span class="tab-icon">🏆</span> Achievements
       <span class="tab-badge" id="achieveBadge">0</span>
     </button>
+    <button class="tab-btn" id="tab-compare" data-tab="compare" type="button">
+      <span class="tab-icon">⚔</span> Compare
+    </button>
+    <button class="tab-btn" id="tab-quiz" data-tab="quiz" type="button">
+      <span class="tab-icon">🎲</span> Quiz
+    </button>
   </nav>
 
   <!-- ── BESTIARY VIEW ── -->
@@ -95,6 +106,17 @@
       <select id="filterOrigin" aria-label="Filter by origin"><option value="">All Origins</option></select>
       <select id="filterCategory" aria-label="Filter by category"><option value="">All Categories</option></select>
       <select id="filterDanger" aria-label="Filter by danger"><option value="">All Dangers</option></select>
+      <select id="filterRarity" aria-label="Filter by rarity"><option value="">All Rarities</option></select>
+      <select id="sortBy" aria-label="Sort creatures">
+        <option value="">Sort: Default</option>
+        <option value="az">A → Z</option>
+        <option value="za">Z → A</option>
+        <option value="danger-asc">Danger ↑</option>
+        <option value="danger-desc">Danger ↓</option>
+        <option value="rarity-asc">Rarity ↑</option>
+        <option value="rarity-desc">Rarity ↓</option>
+        <option value="discovered">Recently Discovered</option>
+      </select>
       <button class="btn-surprise" id="btnSurprise" type="button" title="Open a random creature">✦ Surprise Me</button>
     </div>
     <p class="creature-count" id="creatureCount" aria-live="polite">
@@ -121,7 +143,47 @@
         <p class="empty-sub">Click the ❤ on any creature to add it here</p>
       </div>
     </div>
+    <div class="favorites-toolbar" id="favoritesToolbar" style="display:none">
+      <button class="btn-fav-export" id="btnExportFavs" type="button">⬇ Export JSON</button>
+      <label class="btn-fav-import" title="Import favorites from JSON">
+        ⬆ Import JSON
+        <input type="file" id="importFavsInput" accept=".json" style="display:none" />
+      </label>
+    </div>
     <ul id="favoritesList" class="creature-grid" aria-label="Favorite creatures"></ul>
+  </div>
+
+  <!-- ── QUIZ VIEW ── -->
+  <div id="view-quiz" class="tab-view">
+    <div class="quiz-header">
+      <h2 class="quiz-title">Guess the Creature</h2>
+      <p class="quiz-subtitle">Identify the creature from its silhouette and stats</p>
+      <div class="quiz-score-wrap">
+        <span class="quiz-score-label">Score:</span>
+        <span class="quiz-score" id="quizScore">0</span>
+        <span class="quiz-score-label">/ Streak:</span>
+        <span class="quiz-streak" id="quizStreak">0</span>
+      </div>
+    </div>
+    <div id="quizContent" class="quiz-content"></div>
+  </div>
+
+  <!-- ── COMPARE VIEW ── -->
+  <div id="view-compare" class="tab-view">
+    <div class="compare-header">
+      <h2 class="compare-title">Compare Creatures</h2>
+      <p class="compare-subtitle">Select two creatures to compare their stats side by side</p>
+    </div>
+    <div class="compare-selectors">
+      <select id="compareA" class="compare-select" aria-label="Select first creature">
+        <option value="">— Choose creature A —</option>
+      </select>
+      <div class="compare-vs">VS</div>
+      <select id="compareB" class="compare-select" aria-label="Select second creature">
+        <option value="">— Choose creature B —</option>
+      </select>
+    </div>
+    <div id="compareResult" class="compare-result"></div>
   </div>
 
   <!-- ── ACHIEVEMENTS VIEW ── -->
@@ -165,6 +227,10 @@
             <div class="section"><h4>Habits</h4><p id="modalHabits"></p></div>
             <div class="section"><h4>Weaknesses</h4><p id="modalWeakness"></p></div>
             <div class="section"><h4>Description</h4><p id="modalDescription"></p></div>
+            <div class="section section-notes">
+              <h4>📝 Personal Notes</h4>
+              <textarea id="modalNotes" class="modal-notes" placeholder="Add your own notes about this creature…" rows="3"></textarea>
+            </div>
           </div>
         </div>
       </div>

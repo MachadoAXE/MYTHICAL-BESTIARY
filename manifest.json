@@ -1,0 +1,27 @@
+{
+  "name": "Mythical Bestiary",
+  "short_name": "Bestiary",
+  "description": "Creatures & Legends from Around the World",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06091a",
+  "theme_color": "#06091a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%2306091a' width='100' height='100' rx='20'/><text y='.9em' font-size='75' x='10'>📖</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "images/kraken.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Bestiary grid view with mythical creatures"
+    }
+  ]
+}
