@@ -6,6 +6,15 @@
   <title>Mythical Bestiary — Creatures & Legends of the World</title>
   <meta name="description" content="Explore the Mythical Bestiary: a curated compendium of legendary creatures, spirits and monsters from cultures across the world." />
   <meta name="theme-color" content="#06091a" />
+  <!-- Open Graph -->
+  <meta property="og:title" content="Mythical Bestiary — Creatures & Legends of the World" />
+  <meta property="og:description" content="Explore a curated compendium of 12 legendary creatures, spirits and monsters from cultures across the world. Interactive encyclopedia with map, stats, and lore." />
+  <meta property="og:image" content="images/kraken.webp" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mythical Bestiary" />
+  <meta name="twitter:description" content="Explore legendary creatures from cultures across the world." />
+  <meta name="twitter:image" content="images/kraken.webp" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -71,6 +80,10 @@
       <span class="tab-icon">❤</span> Favorites
       <span class="tab-badge" id="favBadge">0</span>
     </button>
+    <button class="tab-btn" id="tab-achievements" data-tab="achievements" type="button">
+      <span class="tab-icon">🏆</span> Achievements
+      <span class="tab-badge" id="achieveBadge">0</span>
+    </button>
   </nav>
 
   <!-- ── BESTIARY VIEW ── -->
@@ -111,6 +124,18 @@
     <ul id="favoritesList" class="creature-grid" aria-label="Favorite creatures"></ul>
   </div>
 
+  <!-- ── ACHIEVEMENTS VIEW ── -->
+  <div id="view-achievements" class="tab-view">
+    <div class="achievements-header">
+      <h2 class="achievements-title">Achievements</h2>
+      <p class="achievements-subtitle" id="achieveProgress">0 / 12 unlocked</p>
+      <div class="achievements-progress-track">
+        <div class="achievements-progress-fill" id="achieveProgressBar"></div>
+      </div>
+    </div>
+    <div id="achievementGrid" class="achievement-grid"></div>
+  </div>
+
 </div>
 
 <!-- ── MODAL ── -->
@@ -126,6 +151,8 @@
           <div class="danger-badge" id="modalDangerBadge"></div>
           <!-- Heart / Favorite button -->
           <button class="btn-heart-modal" id="modalFavBtn" type="button" title="Add to favorites">🤍 Favorite</button>
+          <!-- Share button -->
+          <button class="btn-share-modal" id="modalShareBtn" type="button" title="Copy creature link">🔗 Share</button>
           <!-- Discovered badge -->
           <div class="discovered-badge hidden" id="modalDiscoveredBadge">✓ Discovered</div>
         </div>
@@ -177,6 +204,6 @@
   </div>
 </div>
 
-<script src="script.js" defer></script>
+<script type="module" src="script/main.js"></script>
 </body>
 </html>
