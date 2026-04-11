@@ -3,37 +3,180 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mythical Bestiary</title>
-
+  <title>Mythical Bestiary — Creatures & Legends of the World</title>
+  <meta name="description" content="Explore the Mythical Bestiary: a curated compendium of legendary creatures, spirits and monsters from cultures across the world." />
+  <meta name="theme-color" content="#06091a" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
 
-<header class="header">
-  <h1>MYTHICAL BESTIARY</h1>
-  <p>Creatures from mythologies and urban legends around the world</p>
-</header>
+<div class="pokedex-frame">
 
-<main class="container">
+  <!-- ── HEADER ── -->
+  <header class="pokedex-header">
+    <div class="header-lights" aria-hidden="true">
+      <span class="light red"></span>
+      <span class="light yellow"></span>
+      <span class="light green"></span>
+    </div>
+    <button class="btn-ambient" id="btnAmbient" type="button" title="Toggle ambient sound">♪ Ambient Off</button>
+    <div class="header-content">
+      <p class="header-eyebrow">Volume I — Field Guide</p>
+      <h1>MYTHICAL BESTIARY</h1>
+      <p>Creatures &amp; Legends from Around the World</p>
+      <div class="header-stats">
+        <div class="header-stat">
+          <span class="stat-value" id="statTotal">12</span>
+          <span class="stat-label">Creatures</span>
+        </div>
+        <div class="header-stat">
+          <span class="stat-value" id="statOrigins">8</span>
+          <span class="stat-label">Origins</span>
+        </div>
+        <div class="header-stat">
+          <span class="stat-value" id="statCategories">8</span>
+          <span class="stat-label">Categories</span>
+        </div>
+        <div class="header-stat">
+          <span class="stat-value" id="statDiscovered">0</span>
+          <span class="stat-label">Discovered</span>
+        </div>
+      </div>
+      <!-- Discovery progress bar -->
+      <div class="discovery-progress">
+        <div class="discovery-bar-track">
+          <div class="discovery-bar-fill" id="discoveryBar"></div>
+        </div>
+        <span class="discovery-label" id="discoveryLabel">0 / 12 discovered</span>
+      </div>
+    </div>
+  </header>
 
-  <section class="search-box">
-    <input
-      type="text"
-      id="searchInput"
-      placeholder="Search creature..."
-    />
-  </section>
+  <!-- ── TAB NAVIGATION ── -->
+  <nav class="tab-nav" aria-label="Main navigation">
+    <button class="tab-btn active" id="tab-bestiary" data-tab="bestiary" type="button">
+      <span class="tab-icon">📖</span> Bestiary
+    </button>
+    <button class="tab-btn" id="tab-map" data-tab="map" type="button">
+      <span class="tab-icon">🗺</span> World Map
+    </button>
+    <button class="tab-btn" id="tab-favorites" data-tab="favorites" type="button">
+      <span class="tab-icon">❤</span> Favorites
+      <span class="tab-badge" id="favBadge">0</span>
+    </button>
+  </nav>
 
-  <section>
-    <ul id="creatureList" class="creature-grid">
-      <!-- Cards will appear here -->
-    </ul>
-  </section>
+  <!-- ── BESTIARY VIEW ── -->
+  <div id="view-bestiary" class="tab-view active">
+    <div class="toolbar" role="search" aria-label="Search and filter creatures">
+      <div class="search-wrap">
+        <input type="search" id="searchInput" placeholder="Search creature, origin, category…" autocomplete="off" aria-label="Search creatures" />
+      </div>
+      <select id="filterOrigin" aria-label="Filter by origin"><option value="">All Origins</option></select>
+      <select id="filterCategory" aria-label="Filter by category"><option value="">All Categories</option></select>
+      <select id="filterDanger" aria-label="Filter by danger"><option value="">All Dangers</option></select>
+      <button class="btn-surprise" id="btnSurprise" type="button" title="Open a random creature">✦ Surprise Me</button>
+    </div>
+    <p class="creature-count" id="creatureCount" aria-live="polite">
+      <span id="creatureCountText">12 creatures</span>
+      <button class="btn-clear" id="btnClear" type="button">✕ Clear filters</button>
+    </p>
+    <ul id="creatureList" class="creature-grid" aria-label="Creature list"></ul>
+  </div>
 
-</main>
+  <!-- ── MAP VIEW ── -->
+  <div id="view-map" class="tab-view">
+    <div class="map-header">
+      <p class="map-subtitle">Click a marker to preview a creature. Hover to see its name.</p>
+    </div>
+    <div id="leafletMap" aria-label="World map of creature origins"></div>
+  </div>
 
-<script src="script.js"></script>
+  <!-- ── FAVORITES VIEW ── -->
+  <div id="view-favorites" class="tab-view">
+    <div class="favorites-header" id="favoritesHeader">
+      <div class="empty-favorites">
+        <div class="empty-icon">🤍</div>
+        <p class="empty-title">No favorites yet</p>
+        <p class="empty-sub">Click the ❤ on any creature to add it here</p>
+      </div>
+    </div>
+    <ul id="favoritesList" class="creature-grid" aria-label="Favorite creatures"></ul>
+  </div>
 
+</div>
+
+<!-- ── MODAL ── -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalName">
+  <div class="modal-backdrop"></div>
+  <div class="modal-pokedex">
+    <button id="closeModal" class="close-btn" type="button" aria-label="Close creature details">&#10005;</button>
+    <div class="modal-screen">
+      <div class="modal-layout">
+        <div class="modal-left">
+          <div class="creature-image-wrap" id="modalImageWrap"></div>
+          <div class="entry-num" id="modalEntryNum">#001</div>
+          <div class="danger-badge" id="modalDangerBadge"></div>
+          <!-- Heart / Favorite button -->
+          <button class="btn-heart-modal" id="modalFavBtn" type="button" title="Add to favorites">🤍 Favorite</button>
+          <!-- Discovered badge -->
+          <div class="discovered-badge hidden" id="modalDiscoveredBadge">✓ Discovered</div>
+        </div>
+        <div class="modal-right">
+          <h2 id="modalName"></h2>
+          <div class="modal-tags" id="modalTags"></div>
+          <div class="danger-bar-wrap" id="modalDangerBar" aria-label="Danger level indicator"></div>
+          <div class="modal-sections">
+            <div class="section"><h4>Origin &amp; History</h4><p id="modalOriginText"></p></div>
+            <div class="section"><h4>Habits</h4><p id="modalHabits"></p></div>
+            <div class="section"><h4>Weaknesses</h4><p id="modalWeakness"></p></div>
+            <div class="section"><h4>Description</h4><p id="modalDescription"></p></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-nav">
+        <button id="prevCreature" class="nav-btn" type="button">&#8249; Prev</button>
+        <span id="modalNavInfo">1 / 12</span>
+        <button id="nextCreature" class="nav-btn" type="button">Next &#8250;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── LIGHTBOX ── -->
+<div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Full size image">
+  <div class="lightbox-backdrop"></div>
+  <div class="lightbox-content">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close image">&#10005;</button>
+    <img id="lightboxImg" src="" alt="" />
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </div>
+</div>
+
+<!-- ── ACHIEVEMENT TOASTS container ── -->
+<div id="achievementContainer" class="achievement-container" aria-live="polite"></div>
+
+<!-- ── SPLASH SCREEN ── -->
+<div id="splash" class="splash" role="presentation" aria-hidden="true">
+  <div class="splash-inner">
+    <div class="splash-rune">📖</div>
+    <div class="splash-title">MYTHICAL</div>
+    <div class="splash-subtitle">BESTIARY</div>
+    <div class="splash-divider"></div>
+    <p class="splash-tagline">Creatures &amp; Legends of the World</p>
+    <div class="splash-loading">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+
+<script src="script.js" defer></script>
 </body>
 </html>
